@@ -1,0 +1,55 @@
+trigger:
+- main
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  terraformVersion: '1.14.7'
+  workingDirectory: 'dev'
+
+steps:
+
+- task: TerraformInstaller@1
+  inputs:
+    terraformVersion: $(terraformVersion)
+
+- task: AzureCLI@2
+  displayName: Terraform Init
+  inputs:
+    azureSubscription: 'Azure-Service-Connection'
+    scriptType: bash
+    scriptLocation: inlineScript
+    workingDirectory: $(workingDirectory)
+    inlineScript: |
+      terraform init
+
+- task: AzureCLI@2
+  displayName: Terraform Validate
+  inputs:
+    azureSubscription: 'Azure-Service-Connection'
+    scriptType: bash
+    scriptLocation: inlineScript
+    workingDirectory: $(workingDirectory)
+    inlineScript: |
+      terraform validate
+
+- task: AzureCLI@2
+  displayName: Terraform Plan
+  inputs:
+    azureSubscription: 'Azure-Service-Connection'
+    scriptType: bash
+    scriptLocation: inlineScript
+    workingDirectory: $(workingDirectory)
+    inlineScript: |
+      terraform plan -out=tfplan
+
+- task: AzureCLI@2
+  displayName: Terraform Apply
+  inputs:
+    azureSubscription: 'Azure-Service-Connection'
+    scriptType: bash
+    scriptLocation: inlineScript
+    workingDirectory: $(workingDirectory)
+    inlineScript: |
+      terraform apply -auto-approve tfplan
